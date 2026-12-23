@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it">
+<!-- Head-->
+<%- include ("partials/head"); %>
+    <style>
+        /* Full-screen app page: the navbar takes its own height and the
+           Atlante frame fills the rest. The Atlante runs in a frame because
+           the site's global (often !important) element rules — fonts on every
+           div/span, min-height on every button, hidden footers in landscape —
+           would otherwise reach into its markup. */
+        html,
+        body.atlante-shell {
+            height: 100%;
+        }
+
+        body.atlante-shell {
+            height: 100dvh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        body.atlante-shell #mainNav {
+            position: relative;
+            flex: none;
+        }
+
+        .atlante-frame {
+            display: block;
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 0;
+            border: 0;
+        }
+    </style>
+
+    <body id="page-top" class="normalFont atlante-shell">
+        <!-- Navigation-->
+        <%- include ("partials/navbar"); %>
+
+        <iframe class="atlante-frame" title="Atlante Manzoni: le illustrazioni della Quarantana"></iframe>
+        <script>
+            /* /atlante#tavola=<id FICLIT> opens that plate. The Atlante keeps
+               the open plate in its own address; mirror it into this page's
+               address so it can be copied and shared. */
+            (() => {
+                const frame = document.querySelector('.atlante-frame');
+                const isPlate = hash => /^#tavola=\d+$/.test(hash);
+                frame.src = './assets/atlante/index.html' + (isPlate(location.hash) ? location.hash : '');
+                /* a plate address typed or pasted while the page is open */
+                window.addEventListener('hashchange', () => {
+                    if (isPlate(location.hash)) frame.contentWindow.location.hash = location.hash;
+                });
+                frame.addEventListener('load', () => {
+                    frame.contentDocument.addEventListener('atlante:change', () => {
+                        /* after the Atlante's own listener has updated its hash */
+                        setTimeout(() => {
+                            const hash = frame.contentWindow.location.hash;
+                            if (location.hash === hash) return;
+                            history.replaceState(null, '', hash || location.pathname + location.search);
+                        }, 0);
+                    });
+                });
+            })();
+        </script>
+
+        <!-- Scripts-->
+        <%- include("partials/scripts"); %>
+        <script>
+            /* The Atlante is reached from Vedo: keep that item highlighted.
+               Registered after main.js, so it runs after navbarActive(). */
+            document.addEventListener('DOMContentLoaded', () => {
+                const vedo = document.querySelector('#mainNav .nav-link[href="./vedo"]');
+                if (vedo) vedo.classList.add('activeNav');
+            });
+        </script>
+    </body>
+
+</html>

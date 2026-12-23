@@ -2,6 +2,8 @@
   <xsl:output method="html" />
   <xsl:template match="/">
 
+        <!-- a headpiece standing before the chapter heading, outside any <p> (cap1) -->
+        <xsl:apply-templates select="/*/figure[following-sibling::head]" />
         <h1>
           <xsl:value-of select="//head" />
         </h1>
@@ -47,23 +49,31 @@
 
   <!-- The 2026 documentary-text Quarantana carries no <graphic>: its 438
        illustrations are referenced by @facs into facsimile.xml and by @corresp
-       into the FICLIT digital library. Emitting <img> with an empty src would
-       put a broken-image placeholder in every chapter, so a figure renders only
-       when it actually carries a local url. Remove the xsl:if to restore the
-       unconditional behaviour. -->
+       into the FICLIT digital library. Such a figure is emitted as a text
+       marker, @@figura:<FICLIT id>@@, which convert.js replaces with the
+       illustration cropped from the FICLIT page image
+       (data/quarantana_figures.json, scripts/build_quarantana_figures.py).
+       A figure with a local graphic/@url keeps the old rendering. -->
   <xsl:template match="figure">
-    <xsl:if test="graphic/@url">
-      <div class="thumbnail">
-        <img class="float-left m-3" src="{graphic/@url}" alt="Responsive image">
-          <xsl:attribute name="style">
-            <xsl:choose>
-              <xsl:when test="parent::p/@type = 'capolettera'">width: 30%;</xsl:when>
-              <xsl:otherwise>width: 80%;</xsl:otherwise>
-            </xsl:choose>
-          </xsl:attribute>
-        </img>
-      </div>
-    </xsl:if>
+    <xsl:choose>
+      <xsl:when test="graphic/@url">
+        <div class="thumbnail">
+          <img class="float-left m-3" src="{graphic/@url}" alt="Responsive image">
+            <xsl:attribute name="style">
+              <xsl:choose>
+                <xsl:when test="parent::p/@type = 'capolettera'">width: 30%;</xsl:when>
+                <xsl:otherwise>width: 80%;</xsl:otherwise>
+              </xsl:choose>
+            </xsl:attribute>
+          </img>
+        </div>
+      </xsl:when>
+      <xsl:when test="contains(@corresp, '/items/')">
+        <xsl:text>@@figura:</xsl:text>
+        <xsl:value-of select="substring-after(@corresp, '/items/')"/>
+        <xsl:text>@@</xsl:text>
+      </xsl:when>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="foreign">

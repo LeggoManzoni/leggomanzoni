@@ -199,3 +199,36 @@ span.active-highlight {
         background-color: transparent !important;
     }
 }
+
+/* Quarantana illustrations ("Mostra immagini"), cropped from the FICLIT page
+   images where they stand in the text (assets/js/convert.js, insertFigures). */
+.figura {
+    display: block;
+    margin: 1rem auto;
+    text-align: center;
+}
+
+.figura img {
+    max-width: min(100%, 460px);
+    height: auto;
+    box-shadow: 0 1px 3px rgba(34, 52, 44, 0.25);
+}
+
+.figura-intestazione img {
+    max-width: 100%;
+}
+
+.figura-capolettera {
+    float: left;
+    margin: 0.3rem 1rem 0.3rem 0;
+}
+
+.figura-capolettera img {
+    max-width: 110px;
+}
+
+.figura a:hover img,
+.figura a:focus-visible img {
+    outline: 2px solid #73978B;
+    outline-offset: 3px;
+}
