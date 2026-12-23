@@ -39,8 +39,31 @@
         <!-- Navigation-->
         <%- include ("partials/navbar"); %>
 
-        <iframe class="atlante-frame" src="./assets/atlante/index.html"
-            title="Atlante Manzoni: le illustrazioni della Quarantana"></iframe>
+        <iframe class="atlante-frame" title="Atlante Manzoni: le illustrazioni della Quarantana"></iframe>
+        <script>
+            /* /atlante#tavola=<id FICLIT> opens that plate. The Atlante keeps
+               the open plate in its own address; mirror it into this page's
+               address so it can be copied and shared. */
+            (() => {
+                const frame = document.querySelector('.atlante-frame');
+                const isPlate = hash => /^#tavola=\d+$/.test(hash);
+                frame.src = './assets/atlante/index.html' + (isPlate(location.hash) ? location.hash : '');
+                /* a plate address typed or pasted while the page is open */
+                window.addEventListener('hashchange', () => {
+                    if (isPlate(location.hash)) frame.contentWindow.location.hash = location.hash;
+                });
+                frame.addEventListener('load', () => {
+                    frame.contentDocument.addEventListener('atlante:change', () => {
+                        /* after the Atlante's own listener has updated its hash */
+                        setTimeout(() => {
+                            const hash = frame.contentWindow.location.hash;
+                            if (location.hash === hash) return;
+                            history.replaceState(null, '', hash || location.pathname + location.search);
+                        }, 0);
+                    });
+                });
+            })();
+        </script>
 
         <!-- Scripts-->
         <%- include("partials/scripts"); %>

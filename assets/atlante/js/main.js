@@ -140,6 +140,31 @@ function wireKeys() {
   });
 }
 
+/* Indirizzo della tavola aperta, #tavola=<id FICLIT>, per collegarla da fuori (dal testo, da un link condiviso).
+   replaceState: sfogliare le tavole non riempie la cronologia. */
+const HASH_RE = /^#tavola=(\d+)$/;
+
+function itemFromHash() {
+  const m = location.hash.match(HASH_RE);
+  return m ? APP.items.find(p => p.id === Number(m[1])) ?? null : null;
+}
+
+function syncHash() {
+  const hash = APP.item ? `#tavola=${APP.item.id}` : '';
+  if (location.hash === hash) return;
+  history.replaceState(null, '', hash || location.pathname + location.search);
+}
+
+function wireHash() {
+  const start = itemFromHash();
+  if (start) openItem(start);
+  document.addEventListener('atlante:change', syncHash);
+  window.addEventListener('hashchange', () => {
+    const p = itemFromHash();
+    if (p && p !== APP.item) openItem(p);
+  });
+}
+
 /* Dove ogni tavola sta nel testo di Leggo Manzoni (scripts/build_atlante_passi.py).
    Facoltativo: senza il file le tavole restano consultabili, senza il collegamento al testo. */
 async function loadPassi() {
@@ -172,6 +197,7 @@ async function bootstrap() {
     initRail();
     wireKeys();
     set({ layout: 'luoghi' });
+    wireHash();
   } catch (err) {
     console.error('[Atlante Manzoni] Bootstrap fallito:', err);
     document.getElementById('board')?.insertAdjacentHTML('beforeend',
