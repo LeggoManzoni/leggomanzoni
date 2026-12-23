@@ -66,7 +66,53 @@ function convertXmlToHtmlWithImages(chapter_id) {
   const xsltDocument = xmlParse(xslStylesheet);
   const transformedXml = xsltProcess(xmlDocument, xsltDocument);
   // fs.writeFileSync(`./quarantana/html/${chapter_id}.html`, transformedXml);
-  return fixPunctuationSpacing(transformedXml);
+  return insertFigures(fixPunctuationSpacing(transformedXml));
+}
+
+/**
+ * Escapes text for an HTML attribute (server-side twin of escapeHtml in
+ * combined_viewer.js, which runs in the browser).
+ *
+ * @param {string} text - Plain text.
+ * @returns {string} - Text safe inside a double-quoted attribute.
+ */
+function escapeAttr(text) {
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+  return String(text).replace(/[&<>"']/g, m => map[m]);
+}
+
+const FIGURE_LABELS = { capolettera: 'Capolettera', intestazione: 'Intestazione' };
+
+/**
+ * Replaces the @@figura:<FICLIT id>@@ markers left by chapter_with_images.xslt
+ * with the illustration, cropped from the FICLIT IIIF page image. Plates of
+ * the Atlante link to /atlante#tavola=<id>; the other illustrations to their
+ * FICLIT record. A figure missing from the index is dropped silently.
+ *
+ * @param {string} html - Chapter HTML with figure markers.
+ * @returns {string} - Chapter HTML with the illustrations.
+ */
+function insertFigures(html) {
+  let figures = {};
+  try {
+    figures = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'quarantana_figures.json'), 'utf8'));
+  } catch (err) {
+    console.error('Quarantana figure index not available:', err.message);
+  }
+  return html.replace(/@@figura:(\d+)@@/g, (marker, id) => {
+    const f = figures[id];
+    if (!f) return '';
+    const [x, y, w, h] = f.region;
+    const kind = f.type || 'altre_illustrazioni';
+    const width = Math.min(w, kind === 'capolettera' ? 300 : 900);  // never upscale
+    const src = `${f.iiif}/${x},${y},${w},${h}/${width},/0/default.jpg`;
+    const alt = f.tavola || `${FIGURE_LABELS[kind] || 'Illustrazione'}, p. ${f.page}`;
+    const href = f.tavola ? `./atlante#tavola=${id}` : `https://dl.ficlit.unibo.it/s/lib/item/${id}`;
+    const title = f.tavola ? `${f.tavola} (Atlante Manzoni)` : 'DL FICLIT';
+    return `<span class="figura figura-${kind}"><a href="${escapeAttr(href)}" target="_blank" rel="noopener"`
+      + ` title="${escapeAttr(title)}"><img src="${escapeAttr(src)}" width="${w}" height="${h}"`
+      + ` alt="${escapeAttr(alt)}" loading="lazy" decoding="async"></a></span>`;
+  });
 }
 
 
