@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it">
+<!-- Head-->
+<%- include ("partials/head"); %>
+    <style>
+        /* Full-screen app page: the navbar takes its own height and the
+           Atlante frame fills the rest. The Atlante runs in a frame because
+           the site's global (often !important) element rules — fonts on every
+           div/span, min-height on every button, hidden footers in landscape —
+           would otherwise reach into its markup. */
+        html,
+        body.atlante-shell {
+            height: 100%;
+        }
+
+        body.atlante-shell {
+            height: 100dvh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        body.atlante-shell #mainNav {
+            position: relative;
+            flex: none;
+        }
+
+        .atlante-frame {
+            display: block;
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 0;
+            border: 0;
+        }
+    </style>
+
+    <body id="page-top" class="normalFont atlante-shell">
+        <!-- Navigation-->
+        <%- include ("partials/navbar"); %>
+
+        <iframe class="atlante-frame" src="./assets/atlante/index.html"
+            title="Atlante Manzoni: le illustrazioni della Quarantana"></iframe>
+
+        <!-- Scripts-->
+        <%- include("partials/scripts"); %>
+        <script>
+            /* The Atlante is reached from Vedo: keep that item highlighted.
+               Registered after main.js, so it runs after navbarActive(). */
+            document.addEventListener('DOMContentLoaded', () => {
+                const vedo = document.querySelector('#mainNav .nav-link[href="./vedo"]');
+                if (vedo) vedo.classList.add('activeNav');
+            });
+        </script>
+    </body>
+
+</html>

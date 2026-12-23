@@ -89,6 +89,10 @@ app.use("/", collaziono);
 const vedo = require("./routes/vedo");
 app.use("/", vedo);
 
+/* atlante (reached from Vedo) */
+const atlante = require("./routes/atlante");
+app.use("/", atlante);
+
 /* analisi */
 const analisi = require("./routes/analisi");
 app.use("/", analisi);
