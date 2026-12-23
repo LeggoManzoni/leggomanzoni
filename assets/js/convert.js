@@ -267,6 +267,17 @@ function extractNotesFromXML(xmlContent) {
 }
 
 /**
+ * First year of a commentary's date, for chronological sorting.
+ *
+ * @param {number|string|null} date - A year (1958) or a range ("1893-1902").
+ * @returns {number} - The (first) year; undated commentaries sort last.
+ */
+function commentaryYear(date) {
+  const year = parseInt(String(date === null || date === undefined ? '' : date), 10);
+  return Number.isNaN(year) ? Number.MAX_SAFE_INTEGER : year;
+}
+
+/**
  * Aggregates all available commentaries for a given chapter, grouped by target ID.
  * Reads all curator XML files and organizes comments by their position in the original text.
  *
@@ -341,6 +352,13 @@ function aggregateCommentsForChapter(chapterName) {
         // Log unexpected errors but continue processing other curators
         console.error(`Error processing ${curatorName} for ${chapterName}:`, error);
       }
+    }
+
+    // Within a passage, show the commentaries in chronological order, oldest
+    // first (output.json lists them alphabetically). The sort is stable, so
+    // commentaries of the same year keep their alphabetical order.
+    for (const targetKey of Object.keys(aggregatedComments)) {
+      aggregatedComments[targetKey].sort((a, b) => commentaryYear(a.date) - commentaryYear(b.date));
     }
 
     return aggregatedComments;
